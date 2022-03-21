@@ -1,0 +1,279 @@
+Welcome to the Openfido-client wiki!
+
+Here we will begin to gather all pertinent information on the development and implementation of the Openfido client. As things change, are added, removed, or updated, this wiki should also be appropriately updated to reflect these changes and ensure consistent and easy use of the application.
+
+# Primary Use Cases
+
+## Import data processing pipelines
+
+This field will be updated with specifics as development progresses. Current understanding is that requisite docker images and code is pulled from a selected repository and utilized to run the pipeline and process the data. Repository selection is done when add-pipeline is selected, after navigating to the pipelines tab from the left-hand menu. Data can be input manually, or through an automated fill based on a repository's ```manifest.json``` file (more on that later) and adding a ```Pipeline status:``` badge to your repository's readme.
+
+## Upload configuration files
+
+Different pipelines have different configuration and data file requirements in order to run properly. If you already know what is needed and have the files saved and on-hand, when you select a pipeline and then select start-a-run, you can drag and drop the files for upload into the pipeline. If you do not know what the pipeline needs, but the pipeline has a properly completed ```manifest.json``` file, a variety of forms will be generated based on the instructions from the manifest. You can then manually fill the required forms to generate designated ```.csv```, ```.json```, and ```.rc``` files. If the description field has been properly added, you can also click the question mark to get a quick description of the field and what it is intended to have.
+
+## How to Configure The manifest.json file
+
+First, you can simply create a file in your pipeline's repository called ```manifest.json```. 
+
+This file can enable autofill options for selecting your pipeline, if publicly available on github, and can also enable automatic generation of configuration forms for the pipeline, enabling a quick and easy reference to ensure proper use of the pipeline and that all required data is provided. 
+
+The structure of the manifest file is important to follow. For a complete example, go to the bottom of this section.
+
+### The basic structure
+
+```{
+  "docker" : "debian:11",
+  "git" : "https://github.com/openfido/feature-testing.git",
+  "branch" : "main",
+  "script" : "openfido.sh",
+  etc...
+}```
+
+This is the minimum core structure needed to enable complete autofill in the add-pipeline tab of the openfido client. Support will shortly be added to include/prioritize "name" and "description" fields provided in the manifest file, over utilizing the base fields provided by the repository. By properly adding these fields, and by including ```Pipeline status:``` in your public openfido repository's readme, the openfido client will be able to detect your repository and be able to import the provided pipeline data, ensuring easy and consistent addition of your pipeline. 
+
+### The manual
+
+```{
+  ...etc,
+  "manual": {
+    "config": "csv",
+    "loadshapes": "csv",
+    "gridlabd": "rc",
+    "etc": "json"
+  }, 
+  ...etc
+}```
+
+The "manual" property in your ```manifest.json``` file is important in enabling automatic form generation when you are looking to start a new run in the openfido client. This property tells the client what additional properties to look for in the manifest file, and it tells the client what kind of files to generate from the form. Current supported filetypes are ```.csv```, ```.rc```, and basic ```.json``` files. Support may be added later for json files containing nested object trees. Current supported json usage is for a 'dictionary of lists' format with only the surface-level properties used.
+
+### Configuring a csv file
+
+```{
+  ...etc
+  "config" : {
+    "VERBOSE":{
+      "input_type": "boolean",
+      "description": "Enables verbose output.",
+      "default": "true",
+      "prompt": "wordly"
+    },
+    "Input":{
+      "input_type": "title"
+    },
+    "WORKDIR":{
+      "input_type": "str",
+      "description": "Specifies the working directory.",
+      "default": "/tmp"
+    },
+    "INPUT_CSV":{
+      "input_type": "str required",
+      "description": "Specifies AMI input data file (REQUIRED).",
+      "default": ""
+    },
+    "Analysis":{
+      "input_type": "title"
+    },
+    "RESAMPLE":{
+      "input_type": "str optional",
+      "description": "Specifies resample method to use. Valid methods include all DataFrame aggregators.",
+      "default": ""
+    },
+    "GROUP_COUNT":{
+      "input_type": "int required",
+      "description": "Grouping count. Must be a positive number (REQUIRED).",
+      "default": "0"
+    },
+    "Outputs":{
+      "input_type": "title"
+    },
+    "LOADSHAPES_CSV":{
+      "input_type": "str",
+      "description": "Specifies the loadshape file to generate.",
+      "default": "loadshapes.csv"
+    },
+    "LOAD_SCALE":{
+      "input_type": "float",
+      "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
+      "default": "1000"
+    }
+  },
+  ...etc
+}```
+
+If you designated "config" in one of your manual properties, the openfido client will then look for and generate a form based on the "config" property located on the surface of the manifest.json file. The client builds all forms in **DIRECT** order, from top to bottom. **DO NOT** use numbers for the fields, as they do not follow the same pattern and can create their fields out-of-order. Each key within the config property is also the default field-name when the form is generated, unless a "prompt" field is included to overwrite using the key for the field name. 
+
+The "description" key, if included, will generate a tooltip that can be displayed by clicking the question-mark to the right of each form field. If left empty, an empty tooltip will be generated instead. 
+
+The "default" key, if included, will generate a default value in the form field. It is particularly useful if certain settings are consistently used, and can easily be deleted on the form if a different value is to be used for a particular run. 
+
+The "input_type" field is required, as it designates what kind of input to expect for a given field, and can be used to enforce field validation (once implemented).
+Valid entries for "input_type" are:
+```
+'boolean'          ===> Generates a field that takes true/false as an input. Will be refined to be a select-field instead of text. 
+'str'              ===> Generates a field that takes any string as input.
+'str optional'     ===> adds the (optional) tag next to the field name.
+'str required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
+'float'            ===> Generates a field that takes only integers as inputs.
+'int'              ===> Generates a field that takes only integers as inputs.
+'int optional'     ===> adds the (optional) tag next to the field name.
+'int required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
+'title'            ===> Generates a title field
+```
+
+**float** and **int** are interchangeable. 'float' is currently included due to heavy use of python in a variety of projects, but means the same thing as 'int' in JavaScript. 
+
+### Configuring a rc file
+
+```{
+  ...etc
+  "gridlabd": {
+    "COMMAND_1":{
+      "description": "Adds the -D command",
+      "default": "-D csv_load_options=\"-f config\""
+    }
+    },
+  ...etc
+}```
+
+The ```.rc``` field is very simple and easy to configure, as a rc file is simply a specific kind of text file that contains an ordered list of single-line commands. "input_type" is unnecessary as all inputs will be text fields. Simply order the fields in the order you want the commands executed, from top to bottom, and it will generate a file in that same order. 
+
+### Configuring a JSON file
+
+```{
+    ...etc
+    "etc": {
+      "Json": {
+        "input_type": "arr",
+        "default": "item 1, item 2, item 3",
+        "prompt": "hmm"
+      },
+      "application": {
+        "input_type": "str",
+        "default": "openfido"
+      },
+      "version": {
+        "input_type": "int",
+        "default": 0
+      },
+      "valid": {
+        "input_type": "boolean",
+        "default": true
+      },
+      "inputs": {
+        "input_type": "int",
+        "default": -1
+      }
+    }
+}```
+
+Current JSON support is for surface-level keys in a 'dictionary of lists' style. It operates similarly to the csv form, with a couple key distinctions.
+
+First, it actively preserves the input-type. For example, a boolean input of true retains its type as a boolean, without any additional work needing to be done.
+
+Second, it can accept an array as an "input_type". Assigning "arr" to the "input_type" property will generate a text field that will split items into array indexes based on comma separation. For example, "item 1, item 2, item 3" will produce ["item 1", ""item 2, "item 3"]. See the complete example below.
+
+### Complete manifest.json Example
+```{
+  "description" : "Feature testing faked pipeline",
+  "docker" : "debian:11",
+  "git" : "https://github.com/openfido/feature-testing.git",
+  "branch" : "main",
+  "script" : "openfido.sh",
+  "manual": {
+    "config": "csv",
+    "loadshapes": "csv",
+    "gridlabd": "rc",
+    "etc": "json"
+  }, 
+  "config" : {
+    "VERBOSE":{
+      "input_type": "boolean",
+      "description": "Enables verbose output.",
+      "default": "true",
+      "prompt": "wordly"
+    },
+    "Input":{
+      "input_type": "title"
+    },
+    "WORKDIR":{
+      "input_type": "str",
+      "description": "Specifies the working directory.",
+      "default": "/tmp"
+    },
+    "INPUT_CSV":{
+      "input_type": "str required",
+      "description": "Specifies AMI input data file (REQUIRED).",
+      "default": ""
+    },
+    "Analysis":{
+      "input_type": "title"
+    },
+    "RESAMPLE":{
+      "input_type": "str optional",
+      "description": "Specifies resample method to use. Valid methods include all DataFrame aggregators.",
+      "default": ""
+    },
+    "GROUP_COUNT":{
+      "input_type": "int required",
+      "description": "Grouping count. Must be a positive number (REQUIRED).",
+      "default": "0"
+    },
+    "Outputs":{
+      "input_type": "title"
+    },
+    "LOADSHAPES_CSV":{
+      "input_type": "str",
+      "description": "Specifies the loadshape file to generate.",
+      "default": "loadshapes.csv"
+    },
+    "LOAD_SCALE":{
+      "input_type": "float",
+      "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
+      "default": "1000"
+    }
+  },
+  "loadshapes": {
+    "DATA_1":{
+      "input_type": "str",
+      "description": "Specifies the output GLM schedule model fragment.",
+      "default": ""
+    },
+    "DATA_2":{
+      "input_type": "int",
+      "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
+      "default": "1000",
+      "prompt": "promptly"
+    }
+  },
+  "gridlabd": {
+    "COMMAND_1":{
+      "description": "Adds the -D command",
+      "default": "-D csv_load_options=\"-f config\""
+    }
+    },
+    "etc": {
+      "Json": {
+        "input_type": "arr",
+        "default": "item 1, item 2, item 3",
+        "prompt": "hmm"
+      },
+      "application": {
+        "input_type": "str",
+        "default": "openfido"
+      },
+      "version": {
+        "input_type": "int",
+        "default": 0
+      },
+      "valid": {
+        "input_type": "boolean",
+        "default": true
+      },
+      "inputs": {
+        "input_type": "int",
+        "default": -1
+      }
+    }
+}```
+
