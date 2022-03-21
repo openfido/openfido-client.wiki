@@ -21,20 +21,21 @@ This file can enable autofill options for selecting your pipeline, if publicly a
 The structure of the manifest file is important to follow. For a complete example, go to the bottom of this section.
 
 ### The basic structure
-
-```{
+```
+{
   "docker" : "debian:11",
   "git" : "https://github.com/openfido/feature-testing.git",
   "branch" : "main",
   "script" : "openfido.sh",
   etc...
-}```
+}
+```
 
 This is the minimum core structure needed to enable complete autofill in the add-pipeline tab of the openfido client. Support will shortly be added to include/prioritize "name" and "description" fields provided in the manifest file, over utilizing the base fields provided by the repository. By properly adding these fields, and by including ```Pipeline status:``` in your public openfido repository's readme, the openfido client will be able to detect your repository and be able to import the provided pipeline data, ensuring easy and consistent addition of your pipeline. 
 
 ### The manual
-
-```{
+```
+{
   ...etc,
   "manual": {
     "config": "csv",
@@ -43,13 +44,15 @@ This is the minimum core structure needed to enable complete autofill in the add
     "etc": "json"
   }, 
   ...etc
-}```
+}
+```
 
 The "manual" property in your ```manifest.json``` file is important in enabling automatic form generation when you are looking to start a new run in the openfido client. This property tells the client what additional properties to look for in the manifest file, and it tells the client what kind of files to generate from the form. Current supported filetypes are ```.csv```, ```.rc```, and basic ```.json``` files. Support may be added later for json files containing nested object trees. Current supported json usage is for a 'dictionary of lists' format with only the surface-level properties used.
 
 ### Configuring a csv file
 
-```{
+```
+{
   ...etc
   "config" : {
     "VERBOSE":{
@@ -99,7 +102,8 @@ The "manual" property in your ```manifest.json``` file is important in enabling 
     }
   },
   ...etc
-}```
+}
+```
 
 If you designated "config" in one of your manual properties, the openfido client will then look for and generate a form based on the "config" property located on the surface of the manifest.json file. The client builds all forms in **DIRECT** order, from top to bottom. **DO NOT** use numbers for the fields, as they do not follow the same pattern and can create their fields out-of-order. Each key within the config property is also the default field-name when the form is generated, unless a "prompt" field is included to overwrite using the key for the field name. 
 
@@ -109,7 +113,9 @@ The "default" key, if included, will generate a default value in the form field.
 
 The "input_type" field is required, as it designates what kind of input to expect for a given field, and can be used to enforce field validation (once implemented).
 Valid entries for "input_type" are:
+
 ```
+{
 'boolean'          ===> Generates a field that takes true/false as an input. Will be refined to be a select-field instead of text. 
 'str'              ===> Generates a field that takes any string as input.
 'str optional'     ===> adds the (optional) tag next to the field name.
@@ -119,13 +125,15 @@ Valid entries for "input_type" are:
 'int optional'     ===> adds the (optional) tag next to the field name.
 'int required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
 'title'            ===> Generates a title field
+}
 ```
 
 **float** and **int** are interchangeable. 'float' is currently included due to heavy use of python in a variety of projects, but means the same thing as 'int' in JavaScript. 
 
 ### Configuring a rc file
 
-```{
+```
+{
   ...etc
   "gridlabd": {
     "COMMAND_1":{
@@ -134,13 +142,15 @@ Valid entries for "input_type" are:
     }
     },
   ...etc
-}```
+}
+```
 
 The ```.rc``` field is very simple and easy to configure, as a rc file is simply a specific kind of text file that contains an ordered list of single-line commands. "input_type" is unnecessary as all inputs will be text fields. Simply order the fields in the order you want the commands executed, from top to bottom, and it will generate a file in that same order. 
 
 ### Configuring a JSON file
 
-```{
+```
+{
     ...etc
     "etc": {
       "Json": {
@@ -165,7 +175,8 @@ The ```.rc``` field is very simple and easy to configure, as a rc file is simply
         "default": -1
       }
     }
-}```
+}
+```
 
 Current JSON support is for surface-level keys in a 'dictionary of lists' style. It operates similarly to the csv form, with a couple key distinctions.
 
@@ -174,7 +185,8 @@ First, it actively preserves the input-type. For example, a boolean input of tru
 Second, it can accept an array as an "input_type". Assigning "arr" to the "input_type" property will generate a text field that will split items into array indexes based on comma separation. For example, "item 1, item 2, item 3" will produce ["item 1", ""item 2, "item 3"]. See the complete example below.
 
 ### Complete manifest.json Example
-```{
+```
+{
   "description" : "Feature testing faked pipeline",
   "docker" : "debian:11",
   "git" : "https://github.com/openfido/feature-testing.git",
@@ -275,5 +287,5 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
         "default": -1
       }
     }
-}```
-
+}
+```
