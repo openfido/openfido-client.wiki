@@ -111,6 +111,8 @@ The "description" key, if included, will generate a tooltip that can be displaye
 
 The "default" key, if included, will generate a default value in the form field. It is particularly useful if certain settings are consistently used, and can easily be deleted on the form if a different value is to be used for a particular run. 
 
+The "prompt" key, if included, is used for displaying a custom field-name. The default field-name is the property name. The property name needs to match the expected input name from the CSV. Using prompt will not change the generated CSV file, and is only for updating the display on the generated form. 
+
 The "input_type" field is required, as it designates what kind of input to expect for a given field, and can be used to enforce field validation (once implemented).
 Valid entries for "input_type" are:
 
