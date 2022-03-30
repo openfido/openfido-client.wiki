@@ -124,6 +124,9 @@ Valid entries for "input_type" are:
 'int'              ===> Generates a field that takes only integers as inputs.
 'int optional'     ===> adds the (optional) tag next to the field name.
 'int required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
+'enum'             ===> Generates a select-one field which will always have a value
+'set'              ===> Generates a multi-select field, where you can select all values which apply
+'upload'           ===> Generates a direct upload field,  which can set either the name-only, or update the name based on the uploaded file.
 'title'            ===> Generates a title field
 }
 ```
