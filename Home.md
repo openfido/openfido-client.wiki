@@ -122,17 +122,18 @@ Valid entries for "input_type" are:
 
 ```
 {
-'boolean'          ===> Generates a field that takes true/false as an input. Will be refined to be a select-field instead of text. 
+'boolean'          ===> Generates a checkable field, where checked is true and unchecked is false. 
 'str'              ===> Generates a field that takes any string as input.
-'str optional'     ===> adds the (optional) tag next to the field name.
-'str required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
+'str optional'     ===> For use in optional fields. Can be helpful for maintaining the manifest file, with no special effects.
+'str required'     ===> Will enforce using the field, and highlights the field if left empty.
 'float'            ===> Generates a field that takes only integers as inputs.
 'int'              ===> Generates a field that takes only integers as inputs.
-'int optional'     ===> adds the (optional) tag next to the field name.
-'int required'     ===> Will enforce using the field when validation is implemented. Adds the (required) tag next to the field name.
+'int optional'     ===> For use in optional fields. Can be helpful for maintaining the manifest file, with no special effects.
+'int required'     ===> Will enforce using the field, and highlights the field if left empty. The field only accepts number inputs.
 'enum'             ===> Generates a select-one field which will always have a value
 'set'              ===> Generates a multi-select field, where you can select all values which apply
-'upload'           ===> Generates a direct upload field,  which can set either the name-only, or update the name based on the uploaded file.
+'upload'           ===> Generates a direct upload field,  which can set the name manually, or update the name based on the uploaded file(s).
+'upload required'  ===> Will enforce using the field, and highlights the field if left empty. 
 'title'            ===> Generates a title field
 }
 ```
@@ -196,6 +197,7 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
 ### Complete manifest.json Example
 ```
 {
+  "name" : "Feature Test",
   "description" : "Feature testing faked pipeline",
   "docker" : "debian:11",
   "git" : "https://github.com/openfido/feature-testing.git",
@@ -227,13 +229,28 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
       "description": "Specifies AMI input data file (REQUIRED).",
       "default": ""
     },
+    "DATETIME_FORMAT":{
+      "input_type": "str",
+      "description": "Specifies the input date/time format.",
+      "default": "%Y-%m-%d %H:%M:%S"
+    },
     "Analysis":{
       "input_type": "title"
+    },
+    "FILL_METHOD":{
+      "input_type": "str optional",
+      "description": "Specifies the fill method for missing data. Valid values are 'bfill', 'backfill', 'pad', 'ffill'.",
+      "default": ""
     },
     "RESAMPLE":{
       "input_type": "str optional",
       "description": "Specifies resample method to use. Valid methods include all DataFrame aggregators.",
       "default": ""
+    },
+    "AGGREGATION":{
+      "input_type": "str",
+      "description": "Group aggregation method. Valid methods include all DataFrame aggregators.",
+      "default": "median"
     },
     "GROUP_COUNT":{
       "input_type": "int required",
@@ -243,15 +260,35 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
     "Outputs":{
       "input_type": "title"
     },
-    "LOADSHAPES_CSV":{
+    "PNG_FIGSIZE":{
       "input_type": "str",
-      "description": "Specifies the loadshape file to generate.",
-      "default": "loadshapes.csv"
+      "description": "Specifies the output PNG image size (in inches)",
+      "default": "10x7"
+    },
+    "PNG_FONTSIZE":{
+      "input_type": "str",
+      "description": "Specifies the output PNG image font size (in points)",
+      "default": "14" 
+    },
+    "GridLAB-D":{
+      "input_type": "title"
     },
     "LOAD_SCALE":{
       "input_type": "float",
       "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
       "default": "1000"
+    },
+    "ENUM_TEST":{
+      "input_type": "enum",
+      "description": "tests whether enum works",
+      "default": "works",
+      "choices": "tests, whether, enum, works"
+    },
+    "SET_TEST":{
+      "input_type": "set",
+      "description": "tests whether set works",
+      "default": "whether, set",
+      "choices": "tests, whether, set, works"
     }
   },
   "loadshapes": {
@@ -261,16 +298,55 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
       "default": ""
     },
     "DATA_2":{
-      "input_type": "int",
+      "input_type": "float",
       "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
       "default": "1000",
       "prompt": "promptly"
+    },
+    "UPLOAD_1":{
+      "input_type": "upload",
+      "description": "might be able to upload",
+      "default": "upload.csv",
+      "prompt": "testing upload one",
+      "upload_max": 1
+    },
+    "UPLOAD_SPACE":{
+      "input_type": "upload",
+      "description": "might be able to upload",
+      "default": "upload.csv",
+      "prompt": "testing upload space",
+      "space_delimited": true
+    },
+    "UPLOAD_COMMA_3":{
+      "input_type": "upload",
+      "description": "might be able to upload",
+      "default": "upload.csv",
+      "prompt": "testing upload comma 3",
+      "upload_max": 3,
+      "space_delimited": false
     }
   },
   "gridlabd": {
     "COMMAND_1":{
       "description": "Adds the -D command",
       "default": "-D csv_load_options=\"-f config\""
+    },
+    "CONFIG":{
+      "description": "Adds the config file requirement",
+      "default": "config.csv"
+    },
+    "UPLOAD_1":{
+      "description": "Requires the clock.glm file",
+      "default": "clock.glm"
+    },
+    "UPLOAD_2":{
+      "description": "Another way of requiring multiple files in one field",
+      "default": "weather.glm test_R1-12.47-1.glm"
+    },
+    "DATA_1":{
+      "description": "Adds the other -D command",
+      "default": "-D minimum_timestep=3600",
+      "prompt": "promptly"
     }
     },
     "etc": {
@@ -287,6 +363,10 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
         "input_type": "int",
         "default": 0
       },
+      "tooltype": {
+        "input_type": "str",
+        "default": "pipeline"
+      },
       "valid": {
         "input_type": "boolean",
         "default": true
@@ -294,6 +374,10 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
       "inputs": {
         "input_type": "int",
         "default": -1
+      },
+      "outputs": {
+        "input_type": "int",
+        "default": 0
       }
     }
 }
