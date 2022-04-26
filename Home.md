@@ -155,7 +155,7 @@ Valid entries for "input_type" are:
 }
 ```
 
-The ```.rc``` field is very simple and easy to configure, as a rc file is simply a specific kind of text file that contains an ordered list of single-line commands. "input_type" is unnecessary as all inputs will be text fields. Simply order the fields in the order you want the commands executed, from top to bottom, and it will generate a file in that same order. 
+The ```.rc``` field is very simple and easy to configure, as a rc file is simply a specific kind of text file that contains an ordered list of single-line commands. "input_type" is only necessary for "upload" and "upload required" fields, as all other inputs will be text fields. Simply order the fields in the order you want the commands executed, from top to bottom, and it will generate a file in that same order. 
 
 ### Configuring a JSON file
 
