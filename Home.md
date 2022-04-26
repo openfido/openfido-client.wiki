@@ -31,7 +31,9 @@ The structure of the manifest file is important to follow. For a complete exampl
 }
 ```
 
-This is the minimum core structure needed to enable complete autofill in the add-pipeline tab of the openfido client. Support will shortly be added to include/prioritize "name" and "description" fields provided in the manifest file, over utilizing the base fields provided by the repository. By properly adding these fields, and by including ```Pipeline status:``` in your public openfido repository's readme, the openfido client will be able to detect your repository and be able to import the provided pipeline data, ensuring easy and consistent addition of your pipeline. 
+This is the minimum core structure needed to enable complete autofill in the add-pipeline tab of the openfido client. Support will shortly be added to include/prioritize "name" and "description" fields provided in the manifest file, over utilizing the base fields provided by the repository. By properly adding these fields, and by including ```Pipeline status:``` in your public openfido repository's readme, the openfido client will be able to detect your repository and be able to import the provided pipeline data, ensuring easy and consistent addition of your pipeline.
+
+![](https://github.com/slacgismo/openfido-client/blob/bugfix/comma-branch/wiki/add-pipeline.gif) 
 
 ### The manual
 ```
