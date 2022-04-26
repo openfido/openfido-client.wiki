@@ -219,20 +219,10 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
     "Input":{
       "input_type": "title"
     },
-    "WORKDIR":{
-      "input_type": "str",
-      "description": "Specifies the working directory.",
-      "default": "/tmp"
-    },
     "INPUT_CSV":{
       "input_type": "str required",
       "description": "Specifies AMI input data file (REQUIRED).",
       "default": ""
-    },
-    "DATETIME_FORMAT":{
-      "input_type": "str",
-      "description": "Specifies the input date/time format.",
-      "default": "%Y-%m-%d %H:%M:%S"
     },
     "Analysis":{
       "input_type": "title"
@@ -240,11 +230,6 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
     "FILL_METHOD":{
       "input_type": "str optional",
       "description": "Specifies the fill method for missing data. Valid values are 'bfill', 'backfill', 'pad', 'ffill'.",
-      "default": ""
-    },
-    "RESAMPLE":{
-      "input_type": "str optional",
-      "description": "Specifies resample method to use. Valid methods include all DataFrame aggregators.",
       "default": ""
     },
     "AGGREGATION":{
@@ -256,19 +241,6 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
       "input_type": "int required",
       "description": "Grouping count. Must be a positive number (REQUIRED).",
       "default": "0"
-    },
-    "Outputs":{
-      "input_type": "title"
-    },
-    "PNG_FIGSIZE":{
-      "input_type": "str",
-      "description": "Specifies the output PNG image size (in inches)",
-      "default": "10x7"
-    },
-    "PNG_FONTSIZE":{
-      "input_type": "str",
-      "description": "Specifies the output PNG image font size (in points)",
-      "default": "14" 
     },
     "GridLAB-D":{
       "input_type": "title"
@@ -292,17 +264,6 @@ Second, it can accept an array as an "input_type". Assigning "arr" to the "input
     }
   },
   "loadshapes": {
-    "DATA_1":{
-      "input_type": "str",
-      "description": "Specifies the output GLM schedule model fragment.",
-      "default": ""
-    },
-    "DATA_2":{
-      "input_type": "float",
-      "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
-      "default": "1000",
-      "prompt": "promptly"
-    },
     "UPLOAD_1":{
       "input_type": "upload",
       "description": "might be able to upload",
