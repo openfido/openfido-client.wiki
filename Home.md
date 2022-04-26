@@ -103,6 +103,14 @@ The "manual" property in your ```manifest.json``` file is important in enabling 
       "input_type": "float",
       "description": "Specifies the scaling of the schedule data to load (e.g., 1kVA=1000VA)",
       "default": "1000"
+    },
+    "UPLOAD_COMMA_3":{
+      "input_type": "upload",
+      "description": "might be able to upload",
+      "default": "upload.csv",
+      "prompt": "testing upload comma 3",
+      "upload_max": 3,
+      "space_delimited": false
     }
   },
   ...etc
@@ -139,6 +147,8 @@ Valid entries for "input_type" are:
 ```
 
 **float** and **int** are interchangeable. 'float' is currently included due to heavy use of python in a variety of projects, but means the same thing as 'int' in JavaScript. 
+
+Also worth noting is that upload fields can take two additional configuration properties, "upload_max" and "space_delimited". These properties can limit the total number of uploads a field will accept, and designate whether multiple-file uploads will be separated by a comma or space. If left out, the field will default to unlimited uploads and comma-separation. 
 
 ### Configuring a rc file
 
