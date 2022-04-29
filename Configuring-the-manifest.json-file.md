@@ -19,7 +19,7 @@ The structure of the manifest file is important to follow. For a complete exampl
 
 This is the minimum core structure needed to enable complete autofill in the add-pipeline tab of the openfido client. Support will shortly be added to include/prioritize "name" and "description" fields provided in the manifest file, over utilizing the base fields provided by the repository. By properly adding these fields, and by including ```Pipeline status:``` in your public openfido repository's readme, the openfido client will be able to detect your repository and be able to import the provided pipeline data, ensuring easy and consistent addition of your pipeline.
 
-![](https://github.com/slacgismo/openfido-client/blob/bugfix/comma-branch/wiki/add-pipeline.gif) 
+![](https://github.com/slacgismo/openfido-client/blob/master/wiki/add-pipeline.gif) 
 
 ### The manual
 ```
@@ -37,7 +37,7 @@ This is the minimum core structure needed to enable complete autofill in the add
 
 The "manual" property in your ```manifest.json``` file is important in enabling automatic form generation when you are looking to start a new run in the openfido client. This property tells the client what additional properties to look for in the manifest file, and it tells the client what kind of files to generate from the form. Current supported filetypes are ```.csv```, ```.rc```, and basic ```.json``` files. Support may be added later for json files containing nested object trees. Current supported json usage is for a 'dictionary of lists' format with only the surface-level properties used.
 
-![](https://github.com/slacgismo/openfido-client/blob/bugfix/comma-branch/wiki/pipeline-form.gif)
+![](https://github.com/slacgismo/openfido-client/blob/master/wiki/pipeline-form.gif)
 
 ### Configuring a csv file
 
